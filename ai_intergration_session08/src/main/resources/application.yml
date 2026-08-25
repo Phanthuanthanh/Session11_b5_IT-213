@@ -1,0 +1,73 @@
+spring:
+    application:
+        name: ai_intergration_session08
+
+    #Cấu hình kết nối postgresql
+    datasource:
+        driver-class-name: org.postgresql.Driver
+        url: jdbc:postgresql://aws-0-ap-northeast-2.pooler.supabase.com:6543/postgres?prepareThreshold=0
+        username: postgres.phmaacirfmqjlzyldird
+        password: Rikkeiedu123@
+
+    #Cấu hình jpa
+    jpa:
+        hibernate:
+            ddl-auto: update
+        properties:
+            hibernate:
+                dialect: org.hibernate.dialect.PostgreSQLDialect
+
+    #Cấu hình AI
+    ai:
+        openai:
+            api-key: ${OPEN_ROUTER_API_KEY}
+            base-url: ${OPEN_ROUTER_BASED_URL}
+            chat:
+                model: ${OPEN_ROUTER_MODEL}
+                temperature: 0.3
+            embedding:
+                model: text-embedding-3-small
+        #Cấu hình PGVector Database
+        vectorstore:
+            pgvector:
+                initialize-schema: true
+                distance-type: cosine_distance
+                index-type: hnsw
+                dimensions: 1536
+        chat:
+            observations:
+                enabled: true
+
+management:
+    endpoints:
+      web:
+        exposure:
+            include: health,info
+    otlp:
+      metrics:
+        export:
+            enabled: false
+
+    metrics:
+      export:
+        otlp:
+            enabled: false
+
+    tracing:
+      sampling:
+          probability: 1.0
+
+otel:
+    exporter:
+        otlp:
+            endpoint: http://localhost:3000/api/public/otel
+            headers:
+                Authorization: "Basic ${BASE64_AUTH}"
+                x-langfuse-ingestion-version: "4"
+
+
+langfuse:
+    host: http://localhost:3000
+    public-key: pk-lf-62a04a07-3a46-4309-a36d-e475db7ee8e5
+    secret-key: sk-lf-cf738bc5-4bbc-494d-8447-cde5807dc5c3
+
